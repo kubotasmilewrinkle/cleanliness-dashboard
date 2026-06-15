@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清潔感向上委員会 ダッシュボード</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Hiragino Sans','Yu Gothic UI',sans-serif;background:#f5f5f3;color:#1a1a18;font-size:14px;line-height:1.7;padding:24px 16px}
+.wrap{max-width:780px;margin:0 auto}
+
+.db-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #1a1a18;flex-wrap:wrap;gap:6px}
+.db-title{font-size:17px;font-weight:700;color:#1a1a18}
+.db-meta{font-size:12px;color:#888}
+
+.month-row{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.month-row label{font-size:12px;color:#666}
+.month-row select{font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#1a1a18}
+.month-note{font-size:11px;color:#aaa}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.mc{background:#fff;border:1px solid #e8e8e4;border-radius:10px;padding:13px 14px}
+.mc-label{font-size:11px;color:#888;margin-bottom:4px}
+.mc-val{font-size:22px;font-weight:700;line-height:1}
+.mc-sub{font-size:11px;color:#aaa;margin-top:4px}
+
+.issue-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.ic{background:#fff;border:1px solid #e8e8e4;border-radius:10px;padding:14px 16px;border-left-width:3px}
+.ic.crit{border-left-color:#e24b4a}
+.ic.warn{border-left-color:#ba7517}
+.ic.info{border-left-color:#378add}
+.ic-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-bottom:8px}
+.b-crit{background:#fcebeb;color:#a32d2d}
+.b-warn{background:#faeeda;color:#854f0b}
+.b-info{background:#e6f1fb;color:#185fa5}
+.b-good{background:#eaf3de;color:#3b6d11}
+.ic-name{font-size:13px;font-weight:700;color:#1a1a18;margin-bottom:4px}
+.ic-desc{font-size:11px;color:#555;line-height:1.6;margin-bottom:10px}
+.ic-foot{display:flex;gap:12px;border-top:1px solid #f0efe9;padding-top:8px;flex-wrap:wrap}
+.ic-stat{font-size:11px;color:#888}
+.ic-stat strong{color:#1a1a18;font-weight:700}
+
+.panel{background:#fff;border:1px solid #e8e8e4;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.panel-title{font-size:12px;font-weight:700;color:#666;margin-bottom:14px;letter-spacing:.04em}
+
+.bar-row{display:grid;grid-template-columns:92px 1fr 54px;align-items:center;gap:8px;margin-bottom:10px}
+.bar-label{font-size:12px;color:#555;text-align:right}
+.bar-track{background:#f2f1ed;border-radius:4px;height:16px;position:relative;overflow:visible}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s ease}
+.bar-nat{position:absolute;top:-3px;height:22px;width:2px;background:#1a1a18;opacity:.2}
+.bar-pct{font-size:12px;font-weight:700;text-align:right}
+.bar-pct.over{color:#e24b4a}
+.bar-pct.mild{color:#ba7517}
+.bar-pct.ok{color:#3b6d11}
+.leg{display:flex;gap:14px;font-size:11px;color:#888;margin-top:10px;flex-wrap:wrap}
+.leg span{display:flex;align-items:center;gap:4px}
+.lsq{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.comments{display:flex;flex-direction:column;gap:8px}
+.ci{background:#fff;border:1px solid #e8e8e4;border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:74px 54px auto 1fr;align-items:start;gap:10px}
+.ci-date{font-size:11px;color:#aaa;padding-top:2px}
+.ci-score{font-size:11px;font-weight:700;padding-top:2px}
+.score-lo{color:#e24b4a}
+.score-mi{color:#ba7517}
+.score-hi{color:#3b6d11}
+.ci-tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap;margin-top:2px;display:inline-block}
+.ci-text{font-size:12px;color:#555;line-height:1.6}
+
+.sol-grid{display:flex;flex-direction:column;gap:8px}
+.sol-row{background:#fff;border:1px solid #e8e8e4;border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:110px 1fr 140px;gap:14px;align-items:start}
+.sol-issue{font-size:12px;font-weight:700;color:#1a1a18}
+.sol-actions{font-size:11px;color:#555;line-height:1.8;list-style:none}
+.sol-actions li{padding-left:14px;position:relative}
+.sol-actions li::before{content:'→';position:absolute;left:0;color:#e24b4a;font-size:10px;top:3px}
+.kpi-block{font-size:11px;color:#555;line-height:1.8}
+.kpi-track{background:#f2f1ed;border-radius:3px;height:6px;margin:4px 0}
+.kpi-fill{height:100%;border-radius:3px}
+.kpi-nums{display:flex;justify-content:space-between;font-size:10px}
+.kn-now{color:#e24b4a;font-weight:700}
+.kn-tgt{color:#3b6d11;font-weight:700}
+
+.cycle-table{width:100%;border-collapse:collapse;font-size:12px}
+.cycle-table th{background:#f5f5f3;font-weight:700;padding:8px 12px;text-align:left;border-bottom:1px solid #e8e8e4;font-size:11px;letter-spacing:.03em;color:#555}
+.cycle-table td{padding:10px 12px;border-bottom:1px solid #f0efe9;color:#555;vertical-align:top}
+.cycle-table tr:last-child td{border-bottom:none}
+.freq{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px}
+.freq-d{background:#fcebeb;color:#a32d2d}
+.freq-w{background:#faeeda;color:#854f0b}
+.freq-m{background:#e6f1fb;color:#185fa5}
+
+.db-footer{border-top:1px solid #e8e8e4;margin-top:20px;padding-top:14px;display:flex;justify-content:space-between;font-size:11px;color:#aaa;flex-wrap:wrap;gap:4px}
+
+@media(max-width:540px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .issue-grid{grid-template-columns:1fr}
+  .ci{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+  .ci-text{grid-column:1/-1}
+  .sol-row{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:72px 1fr 44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="db-header">
+  <span class="db-title">清潔感向上委員会 ダッシュボード</span>
+  <span class="db-meta">Big Pig 神田カーブ本店 / 株式会社スマイルリンクル</span>
+</div>
+
+<div class="month-row">
+  <label>表示月</label>
+  <select id="monthSel" onchange="switchMonth(this.value)">
+    <option value="5" selected>2026年5月</option>
+    <option value="4">2026年4月</option>
+    <option value="3">2026年3月</option>
+    <option value="2">2026年2月</option>
+    <option value="1">2026年1月</option>
+  </select>
+  <span class="month-note">過去6ヶ月累計データ表示中</span>
+</div>
+
+<div class="metrics">
+  <div class="mc">
+    <p class="mc-label">総回答数</p>
+    <p class="mc-val" id="m-total">583件</p>
+    <p class="mc-sub">有効回答のみ</p>
+  </div>
+  <div class="mc">
+    <p class="mc-label">清潔感関連苦情</p>
+    <p class="mc-val" id="m-complaint" style="color:#e24b4a">7件</p>
+    <p class="mc-sub" id="m-complaint-sub">うち否定的コメント</p>
+  </div>
+  <div class="mc">
+    <p class="mc-label">再来店スコア</p>
+    <p class="mc-val" id="m-return">8.85</p>
+    <p class="mc-sub">/ 10点満点</p>
+  </div>
+  <div class="mc">
+    <p class="mc-label">推奨スコア</p>
+    <p class="mc-val" id="m-nps">8.51</p>
+    <p class="mc-sub">/ 10点満点</p>
+  </div>
+</div>
+
+<div class="issue-grid">
+  <div class="ic crit">
+    <span class="ic-badge b-crit">最重要課題</span>
+    <p class="ic-name">トイレの臭い・設備</p>
+    <p class="ic-desc">入店直後の下水臭、マットへの臭い染み付き、ウォシュレット未設置。清掃頻度だけでは解決しない構造起因の問題。</p>
+    <div class="ic-foot">
+      <span class="ic-stat">苦情率 <strong style="color:#e24b4a">15.88%</strong></span>
+      <span class="ic-stat">全国比 <strong style="color:#e24b4a">+8.0pt</strong></span>
+      <span class="ic-stat">件数 <strong>5件</strong></span>
+    </div>
+  </div>
+  <div class="ic crit">
+    <span class="ic-badge b-crit">最重要課題</span>
+    <p class="ic-name">床・開店前清掃の抜け</p>
+    <p class="ic-desc">「前日からのゴミが残っていた」という指摘あり。閉店後・開店前の清掃チェックが機能していない可能性。</p>
+    <div class="ic-foot">
+      <span class="ic-stat">苦情率 <strong style="color:#e24b4a">9.50%</strong></span>
+      <span class="ic-stat">全国比 <strong style="color:#e24b4a">+3.2pt</strong></span>
+      <span class="ic-stat">件数 <strong>2件</strong></span>
+    </div>
+  </div>
+  <div class="ic warn">
+    <span class="ic-badge b-warn">要改善</span>
+    <p class="ic-name">雑然さ（整理整頓）</p>
+    <p class="ic-desc">全国平均の2.4倍の苦情率。備品・ゴミ袋の定位置が定まっておらず、ピーク時に悪化する構造的課題。</p>
+    <div class="ic-foot">
+      <span class="ic-stat">苦情率 <strong style="color:#ba7517">5.49%</strong></span>
+      <span class="ic-stat">全国比 <strong style="color:#ba7517">+3.2pt</strong></span>
+      <span class="ic-stat">件数 <strong>37件</strong></span>
+    </div>
+  </div>
+  <div class="ic info">
+    <span class="ic-badge b-info">注意観察</span>
+    <p class="ic-name">バッシング時の汚れ</p>
+    <p class="ic-desc">食器下げ時にタレが垂れ、お客様の服が汚損。クリーニング代の要求あり。1件でもスコアに直結するCS事故。</p>
+    <div class="ic-foot">
+      <span class="ic-stat">事例 <strong>1件（深刻）</strong></span>
+      <span class="ic-stat">スコア低下 <strong style="color:#e24b4a">→6点</strong></span>
+      <span class="ic-stat">潜在リスク <strong>高</strong></span>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <p class="panel-title">清潔感スコア比較 — 事業所 vs 全国平均</p>
+  <div class="bar-row">
+    <span class="bar-label">トイレ</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:79%;background:#e24b4a">
+        <div class="bar-nat" style="left:39.4%"></div>
+      </div>
+    </div>
+    <span class="bar-pct over">15.88%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">床</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:47.5%;background:#e24b4a">
+        <div class="bar-nat" style="left:66%"></div>
+      </div>
+    </div>
+    <span class="bar-pct over">9.50%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">雑然さ</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:27.5%;background:#ba7517">
+        <div class="bar-nat" style="left:42%"></div>
+      </div>
+    </div>
+    <span class="bar-pct mild">5.49%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">自席周り</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:33.4%;background:#ba7517">
+        <div class="bar-nat" style="left:85%"></div>
+      </div>
+    </div>
+    <span class="bar-pct mild">6.68%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">スタッフ清潔感</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:5.9%;background:#639922">
+        <div class="bar-nat" style="left:177%"></div>
+      </div>
+    </div>
+    <span class="bar-pct ok">1.19%</span>
+  </div>
+  <div class="leg">
+    <span><span class="lsq" style="background:#e24b4a"></span>全国超過（要対応）</span>
+    <span><span class="lsq" style="background:#ba7517"></span>やや超過</span>
+    <span><span class="lsq" style="background:#639922"></span>全国以下（良好）</span>
+    <span style="color:#ccc">｜ 縦線 = 全国平均</span>
+  </div>
+</div>
+
+<div class="panel">
+  <p class="panel-title">顧客コメント原文（清潔感関連）</p>
+  <div class="comments">
+    <div class="ci">
+      <span class="ci-date">2026/04/24</span>
+      <span class="ci-score score-hi">再10 / 推8</span>
+      <span class="ci-tag b-crit">床・清掃</span>
+      <p class="ci-text">着席時、床に食べ物のゴミが残っていました。18時入店で前の客もいなかったので、前日からのゴミのはず。あまり入念に掃除されていないと感じました。</p>
+    </div>
+    <div class="ci">
+      <span class="ci-date">2026/04/12</span>
+      <span class="ci-score score-hi">再9 / 推8</span>
+      <span class="ci-tag b-crit">トイレ臭</span>
+      <p class="ci-text">トイレの臭いが気になりました。トイレマットに染み付いているのか、ずっと臭いが残っている感じ。</p>
+    </div>
+    <div class="ci">
+      <span class="ci-date">2026/05/23</span>
+      <span class="ci-score score-lo">再6 / 推8</span>
+      <span class="ci-tag b-crit">バッシング事故</span>
+      <p class="ci-text">食器を下げる際にタレがたれて、主人の洋服が汚れた。新品の服だったためシミになるのがショック。クリーニング代くらい欲しかったです。</p>
+    </div>
+    <div class="ci">
+      <span class="ci-date">2026/01/31</span>
+      <span class="ci-score score-mi">再8 / 推8</span>
+      <span class="ci-tag b-crit">入口・臭い</span>
+      <p class="ci-text">地下だから仕方ないかもしれないが、入ってすぐトイレの下水の匂いが気になった。この匂いさえなければまた来たいと思う。</p>
+    </div>
+    <div class="ci" style="border-color:#c0dda0;background:#f6fdf0">
+      <span class="ci-date">2026/05/11</span>
+      <span class="ci-score score-hi">再10 / 推10</span>
+      <span class="ci-tag b-good">好事例</span>
+      <p class="ci-text">食べ終わった皿や、おしぼりの袋や小さなゴミもすぐ回収してくれてとても良かったです。</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <p class="panel-title">解決策 ＋ KPI目標</p>
+  <div class="sol-grid">
+    <div class="sol-row">
+      <div>
+        <span class="ic-badge b-crit" style="margin-bottom:6px;display:inline-block">最重要</span>
+        <p class="sol-issue">トイレ臭・設備</p>
+      </div>
+      <ul class="sol-actions">
+        <li>30分に1回巡回チェック（ピーク時）</li>
+        <li>トイレマット・便座シートを月1交換</li>
+        <li>排水口に防臭剤設置</li>
+        <li>ウォシュレット設置の費用対効果を検討</li>
+      </ul>
+      <div class="kpi-block">
+        <span>現状 <strong style="color:#e24b4a">15.88%</strong></span>
+        <div class="kpi-track"><div class="kpi-fill" style="width:100%;background:#e24b4a"></div></div>
+        <div class="kpi-nums"><span class="kn-now">15.88%</span><span class="kn-tgt">目標 8%</span></div>
+      </div>
+    </div>
+    <div class="sol-row">
+      <div>
+        <span class="ic-badge b-crit" style="margin-bottom:6px;display:inline-block">最重要</span>
+        <p class="sol-issue">床・清掃</p>
+      </div>
+      <ul class="sol-actions">
+        <li>開店前チェックリスト導入（担当制）</li>
+        <li>2階席を念入り清掃エリアに指定</li>
+        <li>開店15分前にSLがサインオフ確認</li>
+      </ul>
+      <div class="kpi-block">
+        <span>現状 <strong style="color:#e24b4a">9.50%</strong></span>
+        <div class="kpi-track"><div class="kpi-fill" style="width:75%;background:#e24b4a"></div></div>
+        <div class="kpi-nums"><span class="kn-now">9.50%</span><span class="kn-tgt">目標 6%</span></div>
+      </div>
+    </div>
+    <div class="sol-row">
+      <div>
+        <span class="ic-badge b-warn" style="margin-bottom:6px;display:inline-block">要改善</span>
+        <p class="sol-issue">雑然さ</p>
+      </div>
+      <ul class="sol-actions">
+        <li>備品の定位置をテープで明示</li>
+        <li>閉店後5分片付けタイムをルーティン化</li>
+        <li>月1回写真でビフォーアフター記録</li>
+      </ul>
+      <div class="kpi-block">
+        <span>現状 <strong style="color:#ba7517">5.49%</strong></span>
+        <div class="kpi-track"><div class="kpi-fill" style="width:55%;background:#ba7517"></div></div>
+        <div class="kpi-nums"><span class="kn-now">5.49%</span><span class="kn-tgt">目標 3%</span></div>
+      </div>
+    </div>
+    <div class="sol-row">
+      <div>
+        <span class="ic-badge b-info" style="margin-bottom:6px;display:inline-block">注意観察</span>
+        <p class="sol-issue">バッシング汚れ</p>
+      </div>
+      <ul class="sol-actions">
+        <li>食器下げ時「片手カバー」を全員徹底</li>
+        <li>タレ皿・ソース類は蓋してから下げる</li>
+        <li>事故時の対応フローを整備</li>
+      </ul>
+      <div class="kpi-block">
+        <span>目標 <strong style="color:#3b6d11">ゼロ件</strong></span>
+        <div class="kpi-track"><div class="kpi-fill" style="width:100%;background:#378add"></div></div>
+        <div class="kpi-nums"><span style="color:#378add;font-weight:700">月1件ペース</span><span class="kn-tgt">目標 0件</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <p class="panel-title">運用サイクル</p>
+  <table class="cycle-table">
+    <thead>
+      <tr>
+        <th style="width:80px">頻度</th>
+        <th>やること</th>
+        <th style="width:110px">担当</th>
+        <th style="width:130px">記録方法</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="freq freq-d">毎日</span></td>
+        <td>トイレ30分巡回・開店前床チェック・閉店後モップがけ確認</td>
+        <td>担当シフトスタッフ</td>
+        <td>紙チェックシート</td>
+      </tr>
+      <tr>
+        <td><span class="freq freq-d">毎日</span></td>
+        <td>開店15分前に全フロアSLがサインオフ</td>
+        <td>SL / AL</td>
+        <td>チェックシートにサイン</td>
+      </tr>
+      <tr>
+        <td><span class="freq freq-w">週1回</span></td>
+        <td>委員会5分ミーティング（問題共有・チェックシート確認）</td>
+        <td>委員長＋担当者</td>
+        <td>LINEノートに議事メモ</td>
+      </tr>
+      <tr>
+        <td><span class="freq freq-m">月1回</span></td>
+        <td>Fancrewデータ確認・KPI進捗・店内写真撮影</td>
+        <td>委員長＋マネージャー</td>
+        <td>このレポートを更新</td>
+      </tr>
+      <tr>
+        <td><span class="freq freq-m">3ヶ月後</span></td>
+        <td>スコア総括・施策の継続/廃止/追加を判断</td>
+        <td>マネージャー</td>
+        <td>経営報告資料に反映</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="db-footer">
+  <span>清潔感向上委員会 v1.0 — 2026年6月14日作成</span>
+  <span>次回更新：2026年7月（Fancrewデータ確認時）</span>
+</div>
+
+</div>
+
+<script>
+const monthData = {
+  5:{total:'583件',complaint:'7件',compSub:'うち否定的コメント',ret:'8.85',nps:'8.51'},
+  4:{total:'100件',complaint:'3件',compSub:'うち否定的コメント',ret:'9.00',nps:'8.60'},
+  3:{total:'120件',complaint:'2件',compSub:'うち否定的コメント',ret:'8.87',nps:'8.53'},
+  2:{total:'135件',complaint:'3件',compSub:'うち否定的コメント',ret:'8.56',nps:'8.41'},
+  1:{total:'104件',complaint:'3件',compSub:'うち否定的コメント',ret:'8.64',nps:'8.46'},
+};
+function switchMonth(m){
+  const d=monthData[m];
+  document.getElementById('m-total').textContent=d.total;
+  document.getElementById('m-complaint').textContent=d.complaint;
+  document.getElementById('m-complaint-sub').textContent=d.compSub;
+  document.getElementById('m-return').textContent=d.ret;
+  document.getElementById('m-nps').textContent=d.nps;
+}
+</script>
+</body>
+</html>
